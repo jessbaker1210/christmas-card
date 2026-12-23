@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas, Family!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at top, #12304a, #060d1a 70%);
+    font-family: Georgia, "Times New Roman", serif;
+    color: #fff; overflow: hidden;
+  }
+  canvas { position: fixed; inset: 0; pointer-events: none; }
+  .card {
+    position: relative; z-index: 2;
+    width: min(92vw, 560px);
+    min-height: 460px;
+    background: rgba(255,255,255,.07);
+    border: 2px solid rgba(255,255,255,.25);
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+    padding: 36px 30px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .tree { font-size: 64px; animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(3deg); } }
+  h1 { font-size: 2rem; color: #ffd76a; margin: 10px 0 6px; }
+  .page { display: none; animation: fade .8s ease; }
+  .page.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  p { font-size: 1.15rem; line-height: 1.65; margin: 12px 0; }
+  .big { font-size: 3rem; margin: 10px 0; }
+  button {
+    margin-top: 22px; padding: 12px 28px;
+    font: inherit; font-size: 1rem;
+    border: none; border-radius: 30px; cursor: pointer;
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: #fff; box-shadow: 0 6px 18px rgba(231,76,60,.4);
+    transition: transform .2s;
+  }
+  button:hover { transform: scale(1.06); }
+  .dots { margin-top: 20px; }
+  .dots span {
+    display: inline-block; width: 10px; height: 10px; margin: 0 4px;
+    border-radius: 50%; background: rgba(255,255,255,.3);
+  }
+  .dots span.on { background: #ffd76a; }
+  .sig { font-style: italic; color: #ffd76a; margin-top: 18px; }
+  .games span { display: inline-block; margin: 6px 8px; font-size: 2rem; animation: bob 2.5s infinite; }
+  .games span:nth-child(2) { animation-delay: .4s; }
+  .games span:nth-child(3) { animation-delay: .8s; }
+  .games span:nth-child(4) { animation-delay: 1.2s; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div class="card">
+
+  <div class="page active">
+    <div class="tree">🎄</div>
+    <h1>Merry Christmas, Family!</h1>
+    <p>I have a few things I've been looking forward to all year.<br>Open up to find out.</p>
+    <button onclick="next()">Open your card</button>
+  </div>
+
+  <div class="page">
+    <div class="big">🤗</div>
+    <h1>Seeing All of You</h1>
+    <p>Nothing beats having everyone under one roof again. The hugs at the door, the loud catching up, the stories we've all heard a hundred times and still laugh at.</p>
+    <p>I can't wait to see every one of you.</p>
+    <button onclick="next()">Next</button>
+  </div>
+
+  <div class="page">
+    <div class="big">🍗🥧🍪</div>
+    <h1>Eating Great Food</h1>
+    <p>The table is going to be incredible. I'm saving room for the main course, the sides, and at least two desserts.</p>
+    <p>Pace yourselves, everyone. Seconds are mandatory.</p>
+    <button onclick="next()">Next</button>
+  </div>
+
+  <div class="page">
+    <div class="games"><span>🎲</span><span>🃏</span><span>🧩</span><span>🏆</span></div>
+    <h1>Playing Games</h1>
+    <p>Bring your competitive side. Cards, board games, and a little friendly trash talk are on the schedule.</p>
+    <p>I'm warning you now: I'm playing to win.</p>
+    <button onclick="next()">Next</button>
+  </div>
+
+  <div class="page">
+    <div class="big">❤️</div>
+    <h1>Most of All</h1>
+    <p>It's about the time together. The laughs, the memories, and the people I love most in one place.</p>
+    <p>Wishing you a warm, joyful, and delicious Christmas.</p>
+    <p class="sig">With all my love,<br>[Your Name]</p>
+    <button onclick="burst()">Spread the joy 🎉</button>
+    <button onclick="restart()" style="background:#2c3e50;">Replay</button>
+  </div>
+
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+  // Page navigation
+  const pages = document.querySelectorAll('.page');
+  const dots = document.getElementById('dots');
+  let current = 0;
+  pages.forEach(() => dots.appendChild(document.createElement('span')));
+  function show(i) {
+    pages.forEach((p, n) => p.classList.toggle('active', n === i));
+    [...dots.children].forEach((d, n) => d.classList.toggle('on', n === i));
+  }
+  function next() { if (current < pages.length - 1) show(++current); }
+  function restart() { current = 0; show(0); }
+  show(0);
+
+  // Snowfall + confetti
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize(); addEventListener('resize', resize);
+
+  const flakes = Array.from({ length: 120 }, () => ({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    r: Math.random() * 3 + 1, s: Math.random() * 1 + .4, d: Math.random() * Math.PI * 2
+  }));
+  let confetti = [];
+
+  function burst() {
+    const colors = ['#e74c3c', '#ffd76a', '#2ecc71', '#ffffff', '#3498db'];
+    for (let i = 0; i < 160; i++) {
+      confetti.push({
+        x: innerWidth / 2, y: innerHeight / 2,
+        vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 2,
+        c: colors[Math.floor(Math.random() * colors.length)], life: 140
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    flakes.forEach(f => {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .5;
+      if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    });
+    confetti = confetti.filter(c => c.life > 0);
+    confetti.forEach(c => {
+      c.x += c.vx; c.y += c.vy; c.vy += .35; c.life--;
+      ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 7, 10);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+</script>
+</body>
+</html>
